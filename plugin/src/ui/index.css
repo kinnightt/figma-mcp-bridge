@@ -1,0 +1,128 @@
+/* Black and white only: state is shown by a filled vs hollow dot, not by colour. */
+:root {
+  --bg: #111111;
+  --fg: #ffffff;
+  --muted: #9a9a9a;
+  --line: rgba(255, 255, 255, 0.1);
+  --inset: 14px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  flex-shrink: 0;
+  /* The 22px button centres a 10px glyph, so 8px here equals --inset on the left. */
+  padding: 0 8px 0 var(--inset);
+  white-space: nowrap;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot.on {
+  background: var(--fg);
+}
+
+.dot.off {
+  border: 1.5px solid var(--muted);
+}
+
+.status {
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--muted);
+  /* Evens out the lines, so a single word is never left alone on the last one. */
+  text-wrap: balance;
+}
+
+.collapse-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.collapse-toggle:hover {
+  background: var(--line);
+  color: var(--fg);
+}
+
+/* Keyboard focus (Tab): a thin white ring instead of the default orange one. */
+button:focus-visible,
+a:focus-visible {
+  outline: 1px solid var(--fg);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.container.collapsed .collapse-toggle svg {
+  transform: rotate(180deg);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px var(--inset) 10px;
+  border-top: 1px solid var(--line);
+}
+
+.container.collapsed .body {
+  display: none;
+}
+
+.credit {
+  /* Hug the text, so the focus ring does not stretch across the window. */
+  align-self: flex-start;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 14px;
+  text-decoration: none;
+}
+
+.credit:hover {
+  color: var(--fg);
+  text-decoration: underline;
+}

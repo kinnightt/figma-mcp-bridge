@@ -1,0 +1,10 @@
+.DS_Store
+*.bak*
+
+server/node_modules
+server/dist
+server/package-lock.json
+.bench/
+plugin/node_modules
+plugin/package-lock.json
+figma-mcp-bridge-share*
