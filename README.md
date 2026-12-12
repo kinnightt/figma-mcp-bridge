@@ -93,6 +93,12 @@ The plugin window opens collapsed on the first run; the arrow expands it. To wor
 
 <br>
 
+### Already have an older version?
+
+Ask your agent: "Update Figma MCP Bridge from https://github.com/kinnightt/figma-mcp-bridge following AGENTS.md, I already have an older copy." By hand: put the new version in its own folder, point your AI app's `figma-bridge` entry at it, quit the app, then in Figma remove the old plugin from the development list and import the new `plugin/manifest.json`. Delete the old folder once everything works.
+
+<br>
+
 ### It says "Disconnected"
 
 **"The server is running" simply means your AI app is open. "The server is not running" means it is closed.** The plugin connects by itself, so usually you just need to open your AI app. Check in this order:

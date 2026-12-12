@@ -1,5 +1,16 @@
 # Instructions for AI agents
 
+## First: is there an older copy?
+
+Before installing, look: the `figma-bridge` entry in the MCP configs of the user's AI apps shows where the current server lives; also check `Documents` and `Downloads` for a `figma-mcp-bridge*` folder. If you find one:
+
+1. Tell the user in one sentence that an older copy exists and you are replacing it.
+2. If it is a `git clone` of `kinnightt/figma-mcp-bridge` with no local changes: `git pull`, then step 3 below. The plugin path stays the same, so nothing has to be re-imported.
+3. Otherwise (a ZIP, another fork, the original): install the new one as described below. If the old folder already has the name you need, rename it to `figma-mcp-bridge-old`. **Do not delete it** until the new one works, and then only if the user agrees.
+4. Point **every** `figma-bridge` entry, in all apps, at the new folder; never keep two entries. Keep the existing `env` (it may hold the user's token) and do not print it.
+5. Ask the user to quit all AI apps completely and close any terminal windows or scripts that run the old server: an old server keeps the port and the plugin would talk to it.
+6. In Figma the user removes the old "Figma MCP Bridge" from the development plugins (Plugins → Manage plugins) before importing the new manifest, so that there are not two with the same name.
+
 ## Installing Figma MCP Bridge for a user
 
 The bridge has two halves: an MCP server (you can install it) and a Figma plugin (only the user can add it). Adding the MCP server alone does NOT work. Assume the user knows nothing about MCP or plugins.
