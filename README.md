@@ -42,7 +42,7 @@ Paste this to your agent:
 
 > Install the Figma MCP Bridge from https://github.com/kinnightt/figma-mcp-bridge. Follow AGENTS.md in that repository, and at the end tell me step by step what I have to click myself.
 
-The agent can install the server, but **it cannot add the plugin to Figma or restart your AI app: those two are on you.**
+The agent can install the server, but **it cannot add the plugin to Figma or restart your AI app: those two are on you.** It should show you the plugin file and give you its full path. If it did not, ask: "Where is the plugin's manifest.json? Open that folder for me."
 
 <br>
 

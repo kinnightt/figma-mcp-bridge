@@ -5,7 +5,7 @@
 The bridge has two halves: an MCP server (you can install it) and a Figma plugin (only the user can add it). Adding the MCP server alone does NOT work. Assume the user knows nothing about MCP or plugins.
 
 1. Check `node -v` (18+). If Node is missing, tell the user to install it from https://nodejs.org.
-2. Make sure the repository is in a permanent folder (not Downloads or a temporary directory); ask before moving it.
+2. Put the repository in a permanent folder the user can find: `Documents/figma-mcp-bridge` in their home folder. Never leave it in Downloads, a temporary directory or a per-chat workspace (such as `Documents/Codex/<date>/<chat>`); ask before moving an existing copy.
 3. Run `cd server && npm install && npm run build`.
 4. Add the server to the MCP config of the app the user works in, keeping the existing servers. Use absolute paths, for `node` too (GUI apps often lack PATH):
    `{"mcpServers": {"figma-bridge": {"command": "/abs/path/to/node", "args": ["/abs/path/to/server/dist/index.js"]}}}`
@@ -20,10 +20,18 @@ The bridge has two halves: an MCP server (you can install it) and a Figma plugin
    After that the user restarts the app and starts a **new chat**.
    **Windows:** find node with `where node`; in JSON write backslashes twice; "quit the app" includes its icon near the clock.
 5. The plugin is already built (`plugin/dist`). Do not rebuild it.
-6. **Always finish with this message**, in the user's language, with the real absolute path filled in:
+6. **Show the user the plugin file**, because they do not know where you put it. Open the file manager with `manifest.json` selected:
+   - macOS: `open -R "<ABSOLUTE PATH>/plugin/manifest.json"`
+   - Windows: `explorer /select,"<ABSOLUTE PATH>\plugin\manifest.json"` (backslashes; explorer may report a non-zero exit code even when it worked)
+
+   If you cannot run it, say so; the path in the message below is enough on its own.
+7. **Always finish with this message**, in the user's language, with the real absolute path filled in (use backslashes and the Ctrl+V variant on Windows):
 
    > Two steps are left and only you can do them:
-   > 1. In the Figma desktop app open any file → Plugins → Development → Import plugin from manifest… → choose `<ABSOLUTE PATH>/plugin/manifest.json`.
+   > 1. In the Figma desktop app open any file → Plugins → Development → Import plugin from manifest…. A window for choosing a file opens. Copy this path:
+   >    `<ABSOLUTE PATH>/plugin/manifest.json`
+   >    In that window press Cmd+Shift+G (Windows: click the "File name" field), paste it (Cmd+V / Ctrl+V) and press Enter, then Open.
+   >    I have also opened the folder for you: the file is highlighted there.
    > 2. Quit this AI app completely (macOS: Cmd+Q) and open it again.
    >
    > Then run Plugins → Development → Figma MCP Bridge in Figma. It should say "Connected". If it says "Disconnected", restart the AI app once more, wait a few seconds and write to me.
