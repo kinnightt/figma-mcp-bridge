@@ -1,15 +1,19 @@
+<div align="center">
+
 # Figma MCP Bridge
+
+**Let your AI agent read and edit Figma files, without API limits on design access.**
 
 **English** · [Русский](README.ru.md)
 
+[Quick Start](#quick-start) · [Comments](#let-your-agent-read-comments) · [What's new](#whats-new-in-this-fork) · [Tools](#available-tools) · [How it works](#how-it-works)
+
+</div>
+
+<br>
+
 > **Based on [gethopp/figma-mcp-bridge](https://github.com/gethopp/figma-mcp-bridge)** (MIT license, © GETHOPP LTD, see `LICENSE.md`). This is an independent fork of version 0.0.25 with `set_reactions` ported from v0.0.29. The differences from the original are listed in [What's new in this fork](#whats-new-in-this-fork). The original keeps evolving separately; its updates do not arrive here automatically.
 
-- [Quick Start](#quick-start)
-- [What's new in this fork](#whats-new-in-this-fork)
-- [Available Tools](#available-tools)
-- [Local development](#local-development)
-- [Structure](#structure)
-- [How it works](#how-it-works)
 
 > [!NOTE]
 > Requires the Figma desktop app (macOS/Windows). The browser version of Figma does not support importing development plugins.
@@ -22,9 +26,15 @@ It supports **multiple Figma files connected simultaneously**: open the plugin i
 
 It also includes a set of **write tools** for agent-driven edits, see [Editing Notes](#editing-notes) below.
 
+<br>
+
+<br>
+
 ## Quick Start
 
 You need: the **Figma desktop app**, **[Node.js 18+](https://nodejs.org)** and an AI app with MCP support (Claude, Cursor, ...).
+
+<br>
 
 ### The easy way: let your agent do it
 
@@ -33,6 +43,8 @@ Paste this to your agent:
 > Install the Figma MCP Bridge from https://github.com/kinnightt/figma-mcp-bridge. Follow AGENTS.md in that repository, and at the end tell me step by step what I have to click myself.
 
 The agent can install the server, but **it cannot add the plugin to Figma or restart your AI app: those two are on you.**
+
+<br>
 
 ### By hand
 
@@ -67,6 +79,8 @@ For Claude Code, one command does the same: `claude mcp add figma-bridge -- node
 
 The plugin window opens collapsed on the first run; the arrow expands it. To work with several files, run the plugin in each of them.
 
+<br>
+
 ### It says "Disconnected"
 
 **"The server is running" simply means your AI app is open. "The server is not running" means it is closed.** The plugin connects by itself, so usually you just need to open your AI app. Check in this order:
@@ -76,6 +90,10 @@ The plugin window opens collapsed on the first run; the arrow expands it. To wor
 3. Check that the server is in the app's MCP settings and is not marked as failed. Typical reasons: a wrong path, `npm run build` was not run, or the app cannot find `node` (use its full path, see `which node`).
 4. Close other apps that run an old copy of figma-bridge, then repeat step 1.
 5. Still stuck? Send your agent the exact text of the error.
+
+<br>
+
+<br>
 
 ## Let your agent read comments
 
@@ -102,9 +120,18 @@ Leave comments in Figma as usual, and the agent reads them itself: no more copyi
 
 Figma allows about 5 comment requests per minute on free and view-only seats.
 
+<br>
+
+<br>
+
 ## What's new in this fork
 
-The highlights: **3D perspective**, **auto layout by default**, **much fewer round trips** (batches, whole trees and screenshots in one call) and **reading comments**.
+- **3D perspective** for layers and frames
+- **Auto layout by default**: no background rectangles
+- **Far fewer round trips**: batches, whole trees and a screenshot in one call
+- **Comments**: the agent reads them itself
+
+<br>
 
 ### 1. 3D perspective (`set_3d`)
 Supports Figma's beta API: `scene3d` (container perspective), `transform3d` (layer pose) and `transformOrigin` (pivot).
@@ -119,10 +146,14 @@ Supports Figma's beta API: `scene3d` (container perspective), `transform3d` (lay
 - `parentPerspective`: shortcut, sets perspective on each node's parent.
 - In `build_tree`, nodes accept the same fields; they are applied after the children are created. `get_node` and snapshots return them when set.
 
+<br>
+
 ### 2. Auto layout right in `create_frame`
 A frame is created with its properties at once: `layoutMode` (`HORIZONTAL` | `VERTICAL` | `NONE`), `itemSpacing`, `paddingTop/Right/Bottom/Left`, `primaryAxisAlignItems`, `counterAxisAlignItems`, `primaryAxisSizingMode`, `counterAxisSizingMode`, `cornerRadius`, `clipsContent`, `constraints`.
 
 The agent is told to build with auto layout and never to draw a separate rectangle as a background: the fill goes on the frame. The rules are sent to every AI app when it connects, and are also available as a skill in `skills/figma-bridge-design/` (for Claude Code, copy the folder to `~/.claude/skills/`). Ask for something else and the agent will do it your way.
+
+<br>
 
 ### 3. `batch_execute`
 Runs dozens of create/edit operations in a single request to the Figma sandbox:
@@ -138,8 +169,12 @@ Runs dozens of create/edit operations in a single request to the Figma sandbox:
 }
 ```
 
+<br>
+
 ### 4. `build_tree`: a nested tree in one call
 Takes a tree `{ type, ...params, children: [...] }` where `type` is `FRAME`, `TEXT`, `RECTANGLE`, `ELLIPSE` or `LINE` (plus `COMPONENT` and `INSTANCE`, see 11) and the other fields are the parameters of the matching `create_*` tool. Any node may also set `layoutSizingHorizontal` / `layoutSizingVertical` (`FILL`, `HUG`, `FIXED`), applied after the node is added to its parent. Limit: 500 nodes per call.
+
+<br>
 
 ### 5. References between operations in `batch_execute` (`as` and `$alias`)
 An operation can be named with `as`; later operations substitute its result with `"$alias"` (the id) or `"$alias.field"` (any response field, e.g. `"$card.width"`):
@@ -157,17 +192,27 @@ An operation can be named with `as`; later operations substitute its result with
 - The batch stops at the first error and the response has `failedAtIndex`. Pass `continueOnError: true` to keep going.
 - Created nodes are highlighted at the end (disable with `highlight: false`).
 
+<br>
+
 ### 6. Screenshot in the response (`returnScreenshot`)
 `build_tree`, `batch_execute`, `patch_nodes` and `get_design_context` accept `returnScreenshot: true` (or `{ nodeId, maxSide, topLevel }`) and return a small JPG of the result (long side up to 800 px) as a real image, not base64 text. The agent sees what it built without a separate `get_screenshot`. A failed screenshot never breaks the edit itself. `get_screenshot` also returns PNG/JPG as images now (SVG and PDF stay base64 text).
+
+<br>
 
 ### 7. `find_nodes` (fast selector)
 Finds a few layers by `name`, `type` and/or `query` (text content) without dumping the whole scene. With `type` it uses the native `findAllWithCriteria`; without it, it walks the tree and stops as soon as `limit` matches are found.
 
+<br>
+
 ### 8. `get_slim_summary`
 Returns the page skeleton (IDs, types, bounds, text, `childCount`) cut off at `depth`. About 50 times smaller than `get_document`, so it does not flood the LLM context.
 
+<br>
+
 ### 9. `get_design_context`: read a design in one call
 Takes `nodeIds` (selection or page by default), `depth`, `screenshot` and `includeLinks`. For each node it returns bounds, fills, strokes, typography, auto layout settings and a `links` block: applied style names (`fillStyle`, `textStyle`, ...), bound variables (`variables: { fills: "color/bg" }`) and, for instances, their component with current properties.
+
+<br>
 
 ### 10. Comments (`get_comments`)
 The Plugin API does not expose comments, so this tool calls the Figma REST API and works without the plugin running. It returns threads with replies and the `nodeId` of the layer a comment is pinned to (for a comment on empty canvas, only `canvasPosition`). Resolved threads are hidden unless `includeResolved: true`.
@@ -176,12 +221,16 @@ The Plugin API does not expose comments, so this tool calls the Figma REST API a
 - `fileUrl`: the link from Share > Copy link. A `fileKey` from `list_files` does not work here.
 - On View/Collab seats and the free plan Figma allows about 5 requests per minute.
 
+<br>
+
 ### 11. Components, variables and styles
 - `create_component` (from existing frames via `nodeIds`, or empty), `create_component_set` (variants), `create_instance` (`componentId`/`componentKey`, `properties`, `textOverrides` by layer name).
 - `create_variables`: a collection with modes and variables in one call (COLOR as hex, FLOAT, STRING, BOOLEAN, per-mode values, `aliasOf`). Calling it again updates instead of duplicating.
 - `bind_variables`: bind a variable to `fills`/`strokes` or to a node field (`cornerRadius`, `itemSpacing`, `paddingLeft`, `width`, ...); `variable: null` unbinds.
 - `create_styles` (PAINT, TEXT, EFFECT: from values or copied from a node with `fromNodeId`) and `apply_styles` (by id or exact style name).
 - `build_tree` gained the `COMPONENT` and `INSTANCE` types and, on any node, `styles: { fill, stroke, text, effect }` and `variables: { fills: "color/bg", cornerRadius: "radius/md" }`. All of these also work inside `batch_execute`.
+
+<br>
 
 ### 12. Prototype reactions (`set_reactions`)
 The one tool ported from the original (v0.0.29) that this fork had no equivalent for: it sets prototype interactions on a node (click, hover, timer → navigate, overlay, back, URL, variables). It replaces all reactions of the node; the response has `previousReactions` so you can restore them. Example:
@@ -191,6 +240,8 @@ The one tool ported from the original (v0.0.29) that this fork had no equivalent
 ```
 
 The other new tools of the original (`apply_paint_style`, `create_component_from_node`, `combine_as_variants`) are deliberately not taken: this fork has `apply_styles`, `create_component` and `create_component_set`.
+
+<br>
 
 ### 13. Advanced typography and two-colour text
 - `letterSpacing`: tracking in percent or pixels (`-2` or `{"value": -2, "unit": "PERCENT"}`).
@@ -204,8 +255,12 @@ The other new tools of the original (`apply_paint_style`, `create_component_from
   ]
   ```
 
+<br>
+
 ### 14. Variable fonts
 `create_text` and `set_text_properties` accept `fontWeight` (a number, e.g. `494`, `700`) and `variationSettings` (exact axes, e.g. `{"wght": 494, "wdth": 110, "slnt": 0}`). Loaded fonts are cached, which removes repeated `loadFontAsync` micro-freezes.
+
+<br>
 
 ### 15. Light responses and performance switches
 - **Hidden layers** (`visible: false`) are included in all trees: `get_document`, `get_selection`, `get_node`, `get_design_context`, `get_slim_summary`. Every node of `get_slim_summary` has a `visible` field; elsewhere it is in `styles.visible`. There is no option to turn this off.
@@ -213,8 +268,12 @@ The other new tools of the original (`apply_paint_style`, `create_component_from
 - Two switches at the top of `plugin/src/main/code.ts`: `SKIP_INVISIBLE_INSTANCE_CHILDREN` (default `false`; `true` speeds up traversal of large files but hides invisible instance children from search) and `AUTO_HIGHLIGHT_ON_REQUEST` (highlight on every request, off by default). Figma toast notifications are removed entirely: errors are returned to the agent in the response anyway.
 - If port 1994 is held by an outdated copy of the server, the new one works as a follower while the old one drops unknown parameters (`returnScreenshot`, `screenshot`, `includeLinks`). The new server notices this by the protocol version in `/ping` and adds a `WARNING` line to responses and to stderr (but see 16).
 
+<br>
+
 ### 16. Handover of the port to a newer version
 Before, if port 1994 was held by an old server (another window or client), the new one only printed a warning and new parameters were silently dropped. Now (protocol 3) the leader accepts `POST /handover` from a process with a newer protocol, yields the port, and the new process takes it over (about 3–5 seconds; the plugin reconnects by itself). The request is accepted only from this computer and not from a browser. Leaders of protocol 2 and older cannot do this: for them you still have to close the client by hand.
+
+<br>
 
 ### 17. The server in this fork (`server/`)
 Compared with the original:
@@ -222,10 +281,19 @@ Compared with the original:
 - new tools `batch_execute`, `build_tree`, `patch_nodes`, `find_nodes`, `get_slim_summary`;
 - `FIGMA_BRIDGE_TIMING=1` prints the time of each request (server → plugin → server) to stderr, so you can see whether time is spent inside the plugin.
 
+<br>
+
 ### 18. Plugin sources
 `plugin/src` is in the repository (taken from the original v0.0.25) and all our changes are ported into it. Build the plugin with `cd plugin && npm install && npm run build`; do not edit `plugin/dist/code.js` by hand. The type check (`npx tsc --noEmit -p .`) still reports errors in ported code that has no types; they do not affect the build.
 
+<br>
+
+<br>
+
 ## Available Tools
+
+<details>
+<summary><b>Show all tools</b></summary>
 
 | Tool                           | Description                                                                                              |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------- |
@@ -301,14 +369,28 @@ Compared with the original:
 
 All tools accept an optional `fileKey` parameter when multiple Figma files are connected. Use `list_files` to discover connected files and their keys.
 
+</details>
+
+<br>
+
 ### Prototype Notes
+
+<details>
+<summary><b>Show notes</b></summary>
 
 - Prototype tools are read-only and unavailable in FigJam. Set `includePrototype: true` on `get_node` to include the same interactions.
 - Reactions are Figma's own trigger and action data, with destinations, variables, and modes resolved to names.
 - Flow edges list their enclosing branch `conditions` from outermost to innermost (`null` marks an else branch).
 - Observed `AFTER_TIMEOUT` values are in seconds (for example, `0.8` for 800 ms).
 
+</details>
+
+<br>
+
 ### Editing Notes
+
+<details>
+<summary><b>Show notes</b></summary>
 
 - Edit tools work only when the plugin is opened in Figma's design editor (Dev Mode is read-only — they will return a clear error there).
 - In **FigJam**, read tools plus the write tools (`set_text_content`, `set_text_properties`, `set_node_properties`, `set_solid_fill`, `create_text`, `create_shape`, `create_shape_with_text`, `create_sticky`, `create_connector`, `create_section`, `duplicate_nodes`, `duplicate_with_offset`, `fit_to_content`, `distribute_horizontally`, `distribute_vertically`, `align_to_grid`, `place_below`, `place_right_of`, `delete_nodes`, ...) are available. Auto-layout and motion/animation tools return a clear error in FigJam.
@@ -325,6 +407,10 @@ All tools accept an optional `fileKey` parameter when multiple Figma files are c
 - `create_svg` accepts raw `<svg>` markup or a local SVG path inside the MCP server working directory. SVG payloads are limited to 2 MiB.
 - `import_html_layers` takes a JSON file produced by [html-figma](https://github.com/sergcen/html-to-figma)'s browser `htmlToFigma()`. The path resolves relative to the MCP server working directory and must stay inside it, even when absolute. Everything lands inside one wrapper frame, and the response reports `layerCount` against `expectedLayerCount` so partial imports are visible.
 - `create_page` returns the new page's ID — pass it as `parentId` to `create_frame` / `create_text` / `create_shape` / `create_image` to author content on that page without switching the editor.
+
+</details>
+
+<br>
 
 ### Enabling `run_script`
 
@@ -344,9 +430,15 @@ All tools accept an optional `fileKey` parameter when multiple Figma files are c
 
 If several AI tools run the bridge at the same time, set the variable in each of their configurations. Only one bridge process talks to Figma at a time, and it rejects `run_script` unless it was started with the variable.
 
+<br>
+
 ### What You Can Build
 
 With the write surface of this fork an agent can build whole screens and small design systems: nested layouts with auto layout, text with variable fonts and per-run styling, components with variants and instances, variables bound to fills and sizes, shared styles, 3D perspective and prototype links, and it can check the result with a screenshot in the same response. Vector boolean operations are not supported yet.
+
+<br>
+
+<br>
 
 ## Local development
 
@@ -386,7 +478,14 @@ cd plugin && npm install && npm run build
 
 Restart the AI tool after changing the configuration.
 
+<br>
+
+<br>
+
 ## Structure
+
+<details>
+<summary><b>Show folder structure</b></summary>
 
 ```
 figma-mcp-bridge/
@@ -411,13 +510,23 @@ figma-mcp-bridge/
         └── types.ts      # Shared types
 ```
 
+</details>
+
+<br>
+
+<br>
+
 ## How it works
 
 There are two main components to the Figma MCP Bridge:
 
+<br>
+
 ### 1. The Figma Plugin
 
 The Figma plugin is the user interface for the Figma MCP Bridge. You run this inside the Figma file you want to use the MCP server for, and its responsible for getting you all the information you need.
+
+<br>
 
 ### 2. The MCP Server
 

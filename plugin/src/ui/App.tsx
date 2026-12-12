@@ -209,9 +209,15 @@ export default function App() {
 
       <div className="body">
         <p className="muted">
-          {connected
-            ? "Ready. Ask your AI\u00a0app about this file."
-            : "Open your AI\u00a0app (Claude, Cursor…). Already open? Restart it."}
+          {connected ? (
+            <>
+              Ready. Ask your AI app
+              <br />
+              about this file.
+            </>
+          ) : (
+            "Open your AI\u00a0app (Claude, Cursor…). Already open? Restart it."
+          )}
         </p>
         <a
           href="https://github.com/gethopp/figma-mcp-bridge"
