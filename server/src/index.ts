@@ -108,7 +108,8 @@ async function main(): Promise<void> {
         DESIGN_RULES +
         "\n\nBridge to the Figma desktop app through a companion Figma plugin that the user has to import and run themselves. " +
         'If list_files returns no files or a call says no plugin is connected, do not just report an error: tell the user what to do, in plain words and in their language: run Plugins > Development > Figma MCP Bridge in Figma desktop (import plugin/manifest.json first if it is not in the list); if the plugin says "Disconnected", quit this AI app completely and open it again. ' +
-        'Never tell the user that "the server is not running": for them the server IS the AI app, so say "open your AI app" (or "quit it and open it again").',
+        'Never tell the user that "the server is not running": for them the server IS the AI app, so say "open your AI app" (or "quit it and open it again"). ' +
+        "Never ask the user to run commands or scripts to get changes into Figma, and do not write your own client for the bridge: use the figma-bridge tools only.",
     }
   );
 

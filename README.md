@@ -71,6 +71,18 @@ cd server && npm install && npm run build
 
 For Claude Code, one command does the same: `claude mcp add figma-bridge -- node /full/path/to/figma-mcp-bridge/server/dist/index.js`.
 
+For **ChatGPT desktop / Codex** the settings look different. Go to **Settings → MCP servers → Add server → STDIO** and enter the command `node` with the path to `server/dist/index.js` as the argument, then press **Save** and **Restart**. Or add to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.figma-bridge]
+command = 'node'
+args = ['/full/path/to/figma-mcp-bridge/server/dist/index.js']
+```
+
+Then start a new chat: typing `/mcp` should list `figma-bridge`. The web version of ChatGPT cannot use local servers.
+
+**On Windows** use the full path to `node.exe` if the app cannot find `node` (`where node` shows it), and write backslashes twice inside JSON (`C:\\Users\\...`). The bridge has not been tested on Windows yet.
+
 **4. Add the plugin to Figma** (once). Nothing to build. In the Figma desktop app open any file, then `Plugins → Development → Import plugin from manifest…` and choose `plugin/manifest.json` from the downloaded folder.
 
 **5. Quit your AI app completely and open it again** (on macOS: Cmd+Q, not just closing the window).
@@ -84,6 +96,8 @@ The plugin window opens collapsed on the first run; the arrow expands it. To wor
 ### It says "Disconnected"
 
 **"The server is running" simply means your AI app is open. "The server is not running" means it is closed.** The plugin connects by itself, so usually you just need to open your AI app. Check in this order:
+
+**Never run commands or scripts by hand to make changes in Figma.** If the agent asks you to, the server is not added to your AI app: go back to step 3.
 
 1. **Open your AI app.** Already open? Restart it completely and wait a few seconds. This is the fix most of the time.
 2. Start a chat in the AI app and ask it to "list connected Figma files": some apps start MCP servers only when they are first needed.
